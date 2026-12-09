@@ -373,6 +373,12 @@ class AddInstructionToWordContext(EventsTransform):
     template_prefix: output of diagnostics/render_template_prefix.py, without BOS
                      if the extractor adds BOS itself.
     instruction: "" for C3 (empty instruction).
+
+  #####################
+     <template prefix>[<instruction>\n\n]Transcript: <the word's normal context>
+    ...
+    template_prefix: output of diagnostics/render_template_prefix.py, BOS included
+                     (the neuralset extractor tokenizes with add_special_tokens=False).
     """
 
     template_prefix: str
