@@ -11,7 +11,7 @@ from ..main import TribeExperiment  # type: ignore
 from .configs import mini_config #  light configs for test only 
 from .defaults import default_config 
 from .configs import base_config # this is to select 20 compressed layers from each extractor
-GRID_NAME = "tribe_v2_network_specific_unimodal_instruction_prompts"#"tribe_v2_basline_cortical"#"tribe_v2_network_specific_text_longcontext"#
+GRID_NAME =  "design_network_audio_wd0.1"#"tribe_v2_network_specific_unimodal_instruction_prompts"#"tribe_v2_basline_cortical"#"tribe_v2_network_specific_text_longcontext"#
 ##############################
 
 TEMPLATE_PREFIX = '<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\nCutting Knowledge Date: December 2023\nToday Date: 26 Nov 2026\n\n<|eot_id|><|start_header_id|>user<|end_header_id|>\n\n'
@@ -21,18 +21,19 @@ INSTRUCTIONS = {
 }
 COND = "C5"  # the ONE condition launched by this run; change to "C4" for the next run
 update = {
+    "data.shuffle_val": True,
     "wandb_config.group": GRID_NAME,
     "data.neuro.projection": None, # skip projection to use parcellated data instead
     #"infra.slurm_partition": "only-one-gpu", # fix null partition
     "infra.timeout_min": 60 * 24 * 2,          # 2 days ( QOS limit )
-    #"brain_model_config.modality_dropout": 0.4,
+    "brain_model_config.modality_dropout": 0.0,
     "networks_file": "/scratch_share/islab/Chaima/tribe_v2_work_space/schaefer1000_7net_networks.json",
     #"infra.workdir": None,# neuro data will not be cashed
     #"seed": None,  # random seed per model
     #"data.study.transforms.addcontext.max_context_len": None,***
     #"data.study.transforms.addepisodecontext": {"name": "AddEpisodeContextToWords"},#****
     #"data.text_feature.batch_size": 1,#***
-    "data.text_feature.model_name": "meta-llama/Llama-3.2-1B-Instruct",
+    #"data.text_feature.model_name": "meta-llama/Llama-3.2-1B-Instruct",
 }
 
 #grid = {# contains grid of the tribev1
@@ -56,25 +57,25 @@ update = {
 
 grid = {
     "data.study.names": ["Algonauts2025"],
-    "data.features_to_use": [["text"]],
+    "data.features_to_use": [["audio"]],
     #"target_network": ["Default", "Cont"],
-    "target_network": ["Default"],
+    "target_network": ["Default", "Cont", "Vis", "DorsAttn"],
     #"data.text_feature.model_name": ["meta-llama/Llama-3.2-1B"],
     #"data.text_feature.model_name": ["meta-llama/Llama-3.2-3B", "meta-llama/Llama-3.2-1B"],
     #"seed": [33, 34, 35],
 }
 if __name__ == "__main__":
-    grid_name = f"{GRID_NAME}_{COND}"
+    grid_name =GRID_NAME# f"{GRID_NAME}_{COND}"
     #updated_config = ConfDict(default_config) # use default_config instead of mini_config
     updated_config = ConfDict(base_config) # use baseconfig
     updated_config.update(update)
     updated_config.update({
         "wandb_config.group": grid_name,
-        "data.study.transforms.addinstruction": {
-            "name": "AddInstructionToWordContext",
-            "template_prefix": TEMPLATE_PREFIX,
-            "instruction": INSTRUCTIONS[COND],
-        },
+        #"data.study.transforms.addinstruction": {
+            #"name": "AddInstructionToWordContext",
+            #"template_prefix": TEMPLATE_PREFIX,
+            #"instruction": INSTRUCTIONS[COND],
+        #},
     })
 
     out = run_grid(
